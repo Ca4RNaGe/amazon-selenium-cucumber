@@ -15,6 +15,7 @@ public class AmazonSteps {
     private SearchResultsPage resultsPage;
     private ProductPage productPage;
     private CartPage cartPage;
+    private String selectedProductTitle;
 
     @Given("I am on the Amazon India home page")
     public void openAmazonHomePage() {
@@ -41,6 +42,7 @@ public class AmazonSteps {
 
     @When("I click on the first product")
     public void clickFirstProduct() {
+        selectedProductTitle = resultsPage.getFirstProductTitle();
         resultsPage.clickFirstProduct();
         productPage = new ProductPage(DriverManager.getDriver());
     }
@@ -49,6 +51,19 @@ public class AmazonSteps {
     public void verifyProductPageOpens() {
         String title = productPage.getProductTitle();
         Assert.assertFalse(title.isEmpty(), "Product title is empty");
+    }
+
+    @Then("the product title should match the selected search result")
+    public void verifyProductTitleMatchesSearchResult() {
+        String pdpTitle = productPage.getProductTitle().toLowerCase();
+        String expectedPrefix = selectedProductTitle.substring(0, Math.min(20, selectedProductTitle.length())).toLowerCase();
+        Assert.assertTrue(pdpTitle.contains(expectedPrefix),
+                "Expected PDP title '" + pdpTitle + "' to contain '" + expectedPrefix + "'");
+    }
+
+    @Then("a no results message should be displayed")
+    public void verifyNoResultsDisplayed() {
+        Assert.assertTrue(resultsPage.isNoResultsDisplayed(), "Expected 'No results for' message to be displayed");
     }
 
     @When("I add the product to the cart")
@@ -66,5 +81,15 @@ public class AmazonSteps {
     public void verifyCartHasItem() {
         Assert.assertTrue(cartPage.isCartPageDisplayed(), "Cart page is not displayed");
         Assert.assertTrue(cartPage.getCartItemsCount() >= 1, "Cart is empty");
+    }
+
+    @When("I remove the item from the cart")
+    public void removeItemFromCart() {
+        cartPage.removeFirstItem();
+    }
+
+    @Then("the cart should be empty")
+    public void verifyCartIsEmpty() {
+        Assert.assertTrue(cartPage.isCartEmpty(), "Expected cart to be empty after deleting item");
     }
 }

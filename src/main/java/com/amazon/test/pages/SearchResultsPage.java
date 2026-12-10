@@ -17,6 +17,7 @@ public class SearchResultsPage {
 
     private final By searchResults = By.cssSelector("[data-component-type='s-search-result']");
     private final By firstProductLink = By.cssSelector("[data-component-type='s-search-result'] a:has(h2), [data-component-type='s-search-result'] h2 a");
+    private final By firstProductTitle = By.cssSelector("[data-component-type='s-search-result'] h2 span");
     private final By sortDropdown = By.id("s-result-sort-select");
 
     public SearchResultsPage(WebDriver driver) {
@@ -35,6 +36,15 @@ public class SearchResultsPage {
         Select select = new Select(dropdown);
         select.selectByValue("price-asc-rank");
         wait.until(ExpectedConditions.visibilityOfElementLocated(searchResults));
+    }
+
+    public String getFirstProductTitle() {
+        wait.until(ExpectedConditions.visibilityOfElementLocated(searchResults));
+        return driver.findElements(firstProductTitle).get(0).getText().trim();
+    }
+
+    public boolean isNoResultsDisplayed() {
+        return wait.until(d -> d.findElement(By.tagName("body")).getText().contains("No results for"));
     }
 
     public void clickFirstProduct() {
